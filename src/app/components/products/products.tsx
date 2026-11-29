@@ -104,7 +104,7 @@ const Products = () => {
                   spaceBetween: 24,
                 },
               }}
-              loop={products.length > 3}
+              loop={true}
               autoplay={{
                 delay: 3000,
                 disableOnInteraction: false,
