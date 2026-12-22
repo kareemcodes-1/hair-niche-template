@@ -222,7 +222,7 @@ export default function TestimonialSection() {
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-20 pb-8 text-center">
 
         <SplitText
-          text="What Our Customers Are Saying"
+          text="Customers Reviews"
           tag="h2"
           className="text-[1.8rem] sm:text-[2.5rem] lg:text-[3.25rem] text-black text-center"
           duration={1}
