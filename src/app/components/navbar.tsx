@@ -5,16 +5,25 @@ import React, { useEffect, useState } from 'react';
 import { ShoppingCart, User, Menu, Search } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import CartModal from './modals/cart-modal';
+import CheckoutModal from './modals/checkout-modal';
 import MenuModal from './modals/menu-modal';
+import useCart from '@/store';
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [openCartModal, setOpenCartModal] = useState(false);
+  const [openCheckoutModal, setOpenCheckoutModal] = useState(false);
   const [openMenuModal, setOpenMenuModal] = useState(false);
   const [logoUrl, setLogoUrl] = useState('');
   const [businessName, setBusinessName] = useState('');
+  const [mounted, setMounted] = useState(false);
 
   const pathname = usePathname();
+  const cartCount = useCart((s) => s.cartItems.reduce((n, c) => n + c.quantity, 0));
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     fetch('/api/site-settings')
@@ -45,13 +54,22 @@ const Navbar = () => {
     { label: 'Contact', href: '/contact' },
   ];
 
+  const startCheckout = () => {
+    setOpenCartModal(false);
+    setOpenCheckoutModal(true);
+  };
+
   return (
     <>
       {openCartModal && (
         <CartModal
           openCartModal={openCartModal}
           setOpenCartModal={setOpenCartModal}
+          onCheckout={startCheckout}
         />
+      )}
+      {openCheckoutModal && (
+        <CheckoutModal onClose={() => setOpenCheckoutModal(false)} />
       )}
       {openMenuModal && (
         <MenuModal
@@ -91,15 +109,21 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-5">
-            <button className="text-black hover:text-pink-500 transition-colors">
+            <button className="text-black hover:text-pink-500 transition-colors" aria-label="Search">
               <Search size={20} strokeWidth={1.8} />
             </button>
 
             <button
               onClick={() => setOpenCartModal(true)}
-              className="text-black hover:text-pink-500 transition-colors"
+              aria-label="Open cart"
+              className="relative text-black hover:text-pink-500 transition-colors"
             >
               <ShoppingCart size={20} strokeWidth={1.8} />
+              {mounted && cartCount > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FD3F92] px-1 text-[0.65rem] font-medium leading-none text-white">
+                  {cartCount > 99 ? '99+' : cartCount}
+                </span>
+              )}
             </button>
 
             <Link
@@ -112,6 +136,7 @@ const Navbar = () => {
             <button
               className="lg:hidden text-black"
               onClick={() => setOpenMenuModal(true)}
+              aria-label="Open menu"
             >
               <Menu size={24} strokeWidth={1.8} />
             </button>

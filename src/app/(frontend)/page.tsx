@@ -1,6 +1,5 @@
 
-// import { useEffect } from "react";
-import About from "../components/about";
+
 import Hero from "../components/hero";
 import Products from "../components/products/products";
 import Testimonials from "../components/testimonials";
@@ -18,7 +17,6 @@ export default async function Home() {
           <Navbar />
           <Hero />
           <Products />
-           <About />
           <Testimonials />
           <FAQ />
      </LenisProvider>

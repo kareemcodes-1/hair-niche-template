@@ -19,14 +19,14 @@ const footerLinks = {
     { label: 'Contact', href: '/contact' },
   ],
   support: [
+     { label: 'How to Order', href: '/#faq' },
     { label: 'Payment Methods', href: '/payment-methods' },
-    { label: 'Returns & Complaints', href: '/returns' },
-    { label: 'Shipping Info', href: '/shipping-policy' },
+    { label: 'Shipping & Delivery', href: '/shipping-policy' },
+    { label: 'Returns & Exchanges', href: '/returns' },
   ],
   legal: [
     { label: 'Privacy Policy', href: '/privacy-policy' },
-    { label: 'Terms of Use', href: '/terms' },
-    { label: 'FAQ', href: '/faq' },
+  { label: 'Terms of Use', href: '/terms' },
   ],
 };
 
@@ -107,10 +107,10 @@ const Footer = () => {
                 )}
               </Link>
 
-              <p className="max-w-xs text-[0.9rem] leading-relaxed text-white/60 sm:text-base">
-                Shop luxury hair wigs, beauty essentials and eyelashes.
-                Premium quality, flawless textures and effortless glam.
-              </p>
+            <p className="max-w-xs text-[0.9rem] leading-relaxed text-white/60 sm:text-base">
+  Shop luxury hair wigs with premium quality, flawless textures and
+  effortless glam.
+</p>
 
               <div className="mt-1 flex gap-3">
                 <Link

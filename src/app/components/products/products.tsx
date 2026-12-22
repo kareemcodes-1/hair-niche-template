@@ -130,11 +130,15 @@ const Products = () => {
         </div>
 
         {/* View All Button */}
-        <div className="flex justify-center w-full mt-2 sm:mt-4">
-          <Link href="/shop" className="btn-primary">
-            View all products
-          </Link>
-        </div>
+        {/* View All Button */}
+<div className="flex justify-center w-full mt-2 sm:mt-4">
+  <Link
+    href="/shop"
+    className="inline-flex items-center justify-center rounded-full border border-pink-500 bg-transparent px-8 py-3 text-[0.8rem] font-medium uppercase text-pink-500 transition-all duration-300 hover:bg-pink-500 hover:text-white hover:-translate-y-0.5"
+  >
+    View All Products
+  </Link>
+</div>
       </div>
     </section>
   );

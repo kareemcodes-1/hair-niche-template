@@ -1,76 +1,75 @@
 import { create } from "zustand";
-import { toast } from "react-hot-toast";
-import { persist, createJSONStorage } from "zustand/middleware";
-import { Product } from "@/types";
+import { persist } from "zustand/middleware";
 
-interface CartItem {
-  item: Product;
-  quantity: number;
-}
+export type CartProduct = {
+  _id: string;
+  name: string;
+  price: number;
+  imageUrl?: string;
+  img?: string;
+  images?: string[];
+};
 
-interface CartStore {
+export type CartItem = { item: CartProduct; quantity: number };
+
+// Your products use different image fields in different places, so use this everywhere
+export const getProductImage = (p: CartProduct) =>
+  p.imageUrl || p.img || p.images?.[0] || "";
+
+type CartState = {
   cartItems: CartItem[];
   isCartOpen: boolean;
-  setCartOpen: (open: boolean) => void;
-  addItem: (item: CartItem) => void;
-  removeItem: (idToRemove: string) => void;
-  increaseQuantity: (idToIncrease: string) => void;
-  decreaseQuantity: (idToDecrease: string) => void;
+  addItem: (item: CartProduct) => void;
+  removeItem: (id: string) => void;
+  increaseQuantity: (id: string) => void;
+  decreaseQuantity: (id: string) => void;
   clearCart: () => void;
-}
+  setCartOpen: (open: boolean) => void;
+};
 
-const useCart = create(
-  persist<CartStore>(
-    (set, get) => ({
+const useCart = create<CartState>()(
+  persist(
+    (set) => ({
       cartItems: [],
       isCartOpen: false,
-      setCartOpen: (open) => set({ isCartOpen: open }),
-      addItem: (data: CartItem) => {
-        const { item, quantity } = data;
-        const currentItems = get().cartItems;
-        const isExisting = currentItems.find(
-          (cartItem) => cartItem.item._id === item._id
-        );
 
-        if (isExisting) {
-          return toast("Item already in cart");
-        }
+      addItem: (item) =>
+        set((s) => {
+          const exists = s.cartItems.some((c) => c.item._id === item._id);
+          return {
+            cartItems: exists
+              ? s.cartItems.map((c) =>
+                  c.item._id === item._id
+                    ? { ...c, quantity: c.quantity + 1 }
+                    : c
+                )
+              : [...s.cartItems, { item, quantity: 1 }],
+          };
+        }),
 
-        set({ cartItems: [...currentItems, { item, quantity }] });
-        set({ isCartOpen: true });
-        toast.success("Item added to cart", { icon: "✅" });
-      },
-      removeItem: (idToRemove: string) => {
-        const newCartItems = get().cartItems.filter(
-          (cartItem) => cartItem.item._id !== idToRemove
-        );
-        set({ cartItems: newCartItems });
-        toast.success("Item removed from cart");
-      },
-      increaseQuantity: (idToIncrease: string) => {
-        const newCartItems = get().cartItems.map((cartItem) =>
-          cartItem.item._id === idToIncrease
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
-            : cartItem
-        );
-        set({ cartItems: newCartItems });
-        toast.success("Item quantity increased");
-      },
-      decreaseQuantity: (idToDecrease: string) => {
-        const newCartItems = get().cartItems.map((cartItem) =>
-          cartItem.item._id === idToDecrease
-            ? { ...cartItem, quantity: Math.max(1, cartItem.quantity - 1) }
-            : cartItem
-        );
-        set({ cartItems: newCartItems });
-        toast.success("Item quantity decreased");
-      },
+      removeItem: (id) =>
+        set((s) => ({ cartItems: s.cartItems.filter((c) => c.item._id !== id) })),
+
+      increaseQuantity: (id) =>
+        set((s) => ({
+          cartItems: s.cartItems.map((c) =>
+            c.item._id === id ? { ...c, quantity: c.quantity + 1 } : c
+          ),
+        })),
+
+      decreaseQuantity: (id) =>
+        set((s) => ({
+          cartItems: s.cartItems
+            .map((c) =>
+              c.item._id === id ? { ...c, quantity: c.quantity - 1 } : c
+            )
+            .filter((c) => c.quantity > 0),
+        })),
+
       clearCart: () => set({ cartItems: [] }),
+      setCartOpen: (open) => set({ isCartOpen: open }),
     }),
-    {
-      name: "cart-storage",
-      storage: createJSONStorage(() => localStorage),
-    }
+    { name: "cart", partialize: (s) => ({ cartItems: s.cartItems }) }
   )
 );
 

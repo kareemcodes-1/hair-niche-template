@@ -90,12 +90,23 @@ export default function AdminPage() {
     setProducts(updated);
   };
 
-  const deleteProduct = async (id: string) => {
-    if (!confirm('Delete this product?')) return;
+const deleteProduct = async (id: string) => {
+  if (!confirm('Delete this product?')) return;
 
-    await fetch(`/api/products/${id}`, { method: 'DELETE' });
-    setProducts(products.filter((p) => p._id !== id));
-  };
+  try {
+    const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || 'Failed to delete product');
+      return;
+    }
+
+    setProducts((prev) => prev.filter((p) => p._id !== id));
+  } catch {
+    alert('Error deleting product');
+  }
+};
 
   if (loading || !settings) {
     return <div className="p-10 text-center">Loading admin...</div>;
@@ -265,17 +276,6 @@ export default function AdminPage() {
         </div>
       </section>
 
-      {/* About Section */}
-      <section className="bg-white border rounded-xl p-6 space-y-4">
-        <h2 className="text-lg font-semibold">About Section</h2>
-        <textarea
-          value={settings.aboutText || ''}
-          onChange={(e) =>
-            setSettings({ ...settings, aboutText: e.target.value })
-          }
-          className="w-full border rounded-lg px-4 py-2.5 h-32"
-        />
-      </section>
 
       {/* CTA Image */}
       <section className="bg-white border rounded-xl p-6 space-y-4">
